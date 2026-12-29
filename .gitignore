@@ -1,0 +1,73 @@
+# macOS system files
+# IDE settings
+.vscode/
+
+# Markdown files
+*.md
+!docs/season2-product-plan.md
+
+# Backup and temporary folders
+frontend_backup/
+nugulmap-fronted-arrange/
+mobile/.expo/
+.expo/
+
+# Unused config files
+cloudtype.yml
+
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Spotlight files
+.Spotlight-V100
+
+# Trash
+.Trashes
+
+# Volume settings
+.VolumeIcon.icns
+
+__pycache__/
+*.pyc
+venv/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+.env.test
+.env.staging
+# .env.sample은 예제 파일이므로 커밋 가능 (필요시 주석 해제)
+
+node_modules/
+.node_modules/
+
+firebase/
+
+*.csv
+
+# IntelliJ IDE specific files
+.idea/
+.cursor/rules/command.mdc
+
+# 업로드 파일 디렉토리 (코드와 분리된 데이터)
+uploads/
+backend/api-server/uploads/  # 백엔드 내부 uploads 폴더도 무시
+backend/uploads/profiles/  # 프로필 이미지 업로드 폴더
+backend/uploads/zones/  # Zone 이미지 업로드 폴더
+
+# Local verification/build artifacts
+/tmp/DerivedData-*/
+/tmp/xcodebuildmcp-derived/
+
+# Local native build artifacts
+ios-native/.derivedData/
+tmp/xcodebuildmcp-derived/
+tmp/ios-native-screenshots/DerivedData/
+ios-native/Config/Secrets.xcconfig

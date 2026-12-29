@@ -1,0 +1,177 @@
+services:
+  # 1. MinIO
+  minio:
+    image: minio/minio:latest
+    container_name: neogul-map-minio
+    ports:
+      - "127.0.0.1:9000:9000"  # S3 API 포트
+      - "127.0.0.1:9001:9001"  # 콘솔 포트
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-admin}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-password}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+    networks:
+      - neogul-map-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 1-1. MinIO 버킷 자동 생성
+  minio-init:
+    image: minio/mc
+    container_name: neogul-map-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio:9000 $${AWS_ACCESS_KEY_ID} $${AWS_SECRET_ACCESS_KEY};
+      /usr/bin/mc mb myminio/$${AWS_S3_BUCKET} || true;
+      /usr/bin/mc anonymous set public myminio/$${AWS_S3_BUCKET};
+      exit 0;
+      "
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-admin}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-password}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-my-bucket}
+    networks:
+      - neogul-map-network
+
+  # 2. MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: neogul-map-mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mydb}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: unless-stopped
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - neogul-map-network
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h localhost -u root || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # 3. Spring Boot (Backend)
+  api-server:
+    image: ${API_SERVER_IMAGE:-nugulmap-api:local}
+    build:
+      context: ./backend/api-server
+      dockerfile: Dockerfile
+    container_name: neogul-map-api
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - ./backend/api-server/.env.local
+    environment:
+      SPRING_PROFILES_ACTIVE: dev,mysql,s3
+      APP_TEST_ENDPOINTS_ENABLED: "false"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mydb}
+      MYSQL_USERNAME: ${MYSQL_USERNAME:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+      MYSQL_DDL_AUTO: none  # 운영 안정성을 위해 none으로 고정
+      MYSQL_SHOW_SQL: "true"
+      FRONTEND_URL: https://nugulmap.com
+      KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID}
+      KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET}
+      # NAVER_CLIENT_ID: ${NAVER_CLIENT_ID:-dummy}
+      # NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET:-dummy}
+      # GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-dummy}
+      # GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-dummy}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-admin}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-password}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-my-bucket}
+      AWS_S3_ENDPOINT: http://minio:9000
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      SEOUL_CITYDATA_API_KEY: ${SEOUL_CITYDATA_API_KEY:-}
+      TELECOM_CROWD_API_KEY: ${TELECOM_CROWD_API_KEY:-}
+      TELECOM_CROWD_URL_TEMPLATE: ${TELECOM_CROWD_URL_TEMPLATE:-}
+      TELECOM_CROWD_API_KEY_HEADER: ${TELECOM_CROWD_API_KEY_HEADER:-appKey}
+      KTO_TOUR_API_KEY: ${KTO_TOUR_API_KEY:-}
+      SEOUL_CULTURE_API_KEY: ${SEOUL_CULTURE_API_KEY:-}
+      SEOUL_CULTURE_API_BASE_URL: ${SEOUL_CULTURE_API_BASE_URL:-http://openapi.seoul.go.kr:8088}
+      SEOUL_CULTURE_API_PAGE_SIZE: ${SEOUL_CULTURE_API_PAGE_SIZE:-1000}
+      SEOUL_CULTURE_API_MAX_PAGES: ${SEOUL_CULTURE_API_MAX_PAGES:-25}
+      POPUP_TRENDS_FILE: /app/data/popup-trends.json
+      POPUP_TRENDS_MAX_AGE_HOURS: ${POPUP_TRENDS_MAX_AGE_HOURS:-24}
+      INSIGHTS_CACHE_TTL_SECONDS: ${INSIGHTS_CACHE_TTL_SECONDS:-300}
+      INSIGHTS_EVENT_CACHE_TTL_SECONDS: ${INSIGHTS_EVENT_CACHE_TTL_SECONDS:-86400}
+      INSIGHTS_HOTPLACE_WARMUP_ENABLED: ${INSIGHTS_HOTPLACE_WARMUP_ENABLED:-true}
+      INSIGHTS_HOTPLACE_WARMUP_INITIAL_DELAY_MS: ${INSIGHTS_HOTPLACE_WARMUP_INITIAL_DELAY_MS:-0}
+      INSIGHTS_HOTPLACE_WARMUP_INTERVAL_MS: ${INSIGHTS_HOTPLACE_WARMUP_INTERVAL_MS:-300000}
+      INSIGHTS_HOTPLACE_WARMUP_MAX_CONCURRENCY: ${INSIGHTS_HOTPLACE_WARMUP_MAX_CONCURRENCY:-4}
+      INSIGHTS_EVENT_WARMUP_ENABLED: ${INSIGHTS_EVENT_WARMUP_ENABLED:-true}
+      INSIGHTS_EVENT_WARMUP_INITIAL_DELAY_MS: ${INSIGHTS_EVENT_WARMUP_INITIAL_DELAY_MS:-0}
+      INSIGHTS_EVENT_WARMUP_INTERVAL_MS: ${INSIGHTS_EVENT_WARMUP_INTERVAL_MS:-86400000}
+      INSIGHTS_CROWD_CURRENT_MAX_AGE_MINUTES: ${INSIGHTS_CROWD_CURRENT_MAX_AGE_MINUTES:-10}
+      INSIGHTS_CROWD_LIVE_MAX_AGE_MINUTES: ${INSIGHTS_CROWD_LIVE_MAX_AGE_MINUTES:-30}
+      INSIGHTS_CROWD_ALLOW_MISSING_OBSERVATION_TIME: ${INSIGHTS_CROWD_ALLOW_MISSING_OBSERVATION_TIME:-false}
+    volumes:
+      - ./backend/data-scripts/data:/app/data:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - neogul-map-network
+
+  # 4. Season 2 popup/event trend collector
+  popup-trend-collector:
+    build:
+      context: ./backend/data-scripts
+      dockerfile: Dockerfile
+    container_name: neogul-map-popup-trend-collector
+    command: ["python", "scripts/run_popup_trend_collector.py"]
+    environment:
+      POPUP_TRENDS_SOURCE_CONFIG: /app/config/popup_trend_sources.json
+      POPUP_TRENDS_FILE: /app/data/popup-trends.json
+      # The process wakes every five minutes, while each source keeps its own
+      # cadence (official malls 4h, Tour/RSS 6h, discovery 12h, Seoul 24h).
+      POPUP_TRENDS_REFRESH_SECONDS: ${POPUP_TRENDS_REFRESH_SECONDS:-300}
+      POPUP_TRENDS_TIMEOUT_SECONDS: ${POPUP_TRENDS_TIMEOUT_SECONDS:-10}
+      # Zero is intentional: a verified empty refresh keeps the last-good file,
+      # which naturally ages out through collectedAt; no sample/manual rows are
+      # invented merely to satisfy a minimum count.
+      POPUP_TRENDS_MIN_RECORDS: ${POPUP_TRENDS_MIN_RECORDS:-0}
+      POPUP_TRENDS_ALLOW_SAMPLE_FALLBACK: "false"
+      POPUP_TRENDS_ALLOW_MANUAL_FALLBACK: "false"
+      POPUP_TRENDS_STATE_FILE: /app/data/popup-source-state.json
+      POPUP_TRENDS_STATUS_FILE: /app/data/popup-source-status.json
+      SEOUL_CULTURE_API_KEY: ${SEOUL_CULTURE_API_KEY:-}
+      SEOUL_CULTURE_API_PAGE_SIZE: ${SEOUL_CULTURE_API_PAGE_SIZE:-1000}
+      SEOUL_CULTURE_API_MAX_PAGES: ${SEOUL_CULTURE_API_MAX_PAGES:-25}
+      KTO_TOUR_API_KEY: ${KTO_TOUR_API_KEY:-}
+      KTO_TOUR_API_ROWS: ${KTO_TOUR_API_ROWS:-100}
+    volumes:
+      - ./backend/data-scripts/data:/app/data
+    restart: unless-stopped
+    networks:
+      - neogul-map-network
+
+networks:
+  neogul-map-network:
+    driver: bridge
+
+volumes:
+  minio_data:
+    driver: local
+  mysql_data:
+    driver: local

@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "createdAt": "2026-05-23T14:52:33.777Z",
+  "updatedAt": "2026-05-23T14:52:40.863Z",
+  "briefPath": ".omx/ultragoal/brief.md",
+  "goalsPath": ".omx/ultragoal/goals.json",
+  "ledgerPath": ".omx/ultragoal/ledger.jsonl",
+  "codexGoalMode": "aggregate",
+  "goals": [
+    {
+      "id": "G001-run-and-verify-on-android-emulator-w",
+      "title": "Run and verify on Android emulator while working.",
+      "objective": "Run and verify on Android emulator while working.",
+      "status": "in_progress",
+      "attempt": 1,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:40.863Z",
+      "startedAt": "2026-05-23T14:52:40.863Z"
+    },
+    {
+      "id": "G002-confirm-kakao-map-markers-render-and",
+      "title": "Confirm Kakao map markers render and basic selection behavior works.",
+      "objective": "Confirm Kakao map markers render and basic selection behavior works.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G003-remove-visible-explanatory-diagnosti",
+      "title": "Remove visible explanatory/diagnostic copy on map/menu/settings surfa...",
+      "objective": "Remove visible explanatory/diagnostic copy on map/menu/settings surfaces such as \"지도 위에는 ...\", \"지도, 검색, 프로필...\", \"키가 없으면 ...\", and similar “뭐 어쩌구로 됩니다” style guide text.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G004-keep-android-already-using-kakaomap",
+      "title": "Keep Android already using KakaoMap; no backend/API contract changes.",
+      "objective": "Keep Android already using KakaoMap; no backend/API contract changes.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G005-convert-ios-map-surface-from-apple-m",
+      "title": "Convert iOS map surface from Apple MapKit to KakaoMap if feasible in...",
+      "objective": "Convert iOS map surface from Apple MapKit to KakaoMap if feasible in current native project.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G006-make-markers-and-existing-map-select",
+      "title": "Make markers and existing map selection/report/search-adjacent behavi...",
+      "objective": "Make markers and existing map selection/report/search-adjacent behavior work normally after conversion.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G007-replace-bottom-modal-sheet-selection",
+      "title": "Replace bottom modal/sheet selection presentation with an on-map bott...",
+      "objective": "Replace bottom modal/sheet selection presentation with an on-map bottom card style.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G008-keep-ui-close-to-android-ios-glass-c",
+      "title": "Keep UI close to Android/iOS glass card launch quality; no unrelated...",
+      "objective": "Keep UI close to Android/iOS glass card launch quality; no unrelated feature expansion.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G009-build-android-and-ios",
+      "title": "Build Android and iOS.",
+      "objective": "Build Android and iOS.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G010-launch-android-emulator-and-ios-simu",
+      "title": "Launch Android emulator and iOS simulator, capture screenshots/evidence.",
+      "objective": "Launch Android emulator and iOS simulator, capture screenshots/evidence.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G011-record-blockers-honestly-if-kakao-io",
+      "title": "Record blockers honestly if Kakao iOS SDK requires credential/package...",
+      "objective": "Record blockers honestly if Kakao iOS SDK requires credential/package setup not present locally.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    },
+    {
+      "id": "G012-commit-and-push-verified-changes",
+      "title": "Commit and push verified changes.",
+      "objective": "Commit and push verified changes.",
+      "status": "pending",
+      "attempt": 0,
+      "createdAt": "2026-05-23T14:52:33.777Z",
+      "updatedAt": "2026-05-23T14:52:33.777Z"
+    }
+  ],
+  "codexObjective": "Complete the durable ultragoal plan in .omx/ultragoal/goals.json, including later accepted/appended stories, under the original brief constraints; use .omx/ultragoal/ledger.jsonl as the audit trail.",
+  "activeGoalId": "G001-run-and-verify-on-android-emulator-w"
+}
